@@ -42,11 +42,10 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Varsayılan Sınav (ID: 1)
+        // Varsayılan Sınav (opsiyonel - multiple sınavlar destekleniyor)
         Exam::firstOrCreate(
-            ['id' => 1],
+            ['title' => 'Genel Deneme Sınavı'],
             [
-                'title' => 'Genel Deneme Sınavı',
                 'description' => 'Sürücü kursu ehliyet sınavı için hazırlanmış genel deneme sınavı. Trafik kuralları, motor bilgisi, ilk yardım ve güvenli sürüş konularını kapsar.',
                 'time_limit' => 30,
                 'question_limit' => null, // Tüm sorular

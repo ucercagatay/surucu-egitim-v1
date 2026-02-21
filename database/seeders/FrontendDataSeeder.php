@@ -15,11 +15,18 @@ class FrontendDataSeeder extends Seeder
      */
     public function run(): void
     {
-        // Exam'i al (ID: 1)
-        $exam = Exam::find(1);
+        // İlk exam'i al veya oluştur
+        $exam = Exam::first();
         if (!$exam) {
-            $this->command->error('Exam bulunamadı! Önce DatabaseSeeder çalıştırılmalı.');
-            return;
+            // Eğer exam yoksa varsayılan bir tane oluştur
+            $exam = Exam::create([
+                'title' => 'Genel Deneme Sınavı',
+                'description' => 'Sürücü kursu ehliyet sınavı için hazırlanmış genel deneme sınavı.',
+                'time_limit' => 30,
+                'question_limit' => null,
+                'passing_score' => 70,
+            ]);
+            $this->command->info('Varsayılan sınav oluşturuldu.');
         }
 
         // Kursları oluştur

@@ -14,7 +14,13 @@ export default function Watch({ category, videos = [], completedVideos = 0 }) {
 
     const handleMarkComplete = () => {
         if (selectedVideo && !selectedVideo.completed) {
-            post(route('course.video.complete', { category: category.id, video: selectedVideo.id }));
+            post(route('course.video.complete', { video: selectedVideo.id }), {
+                preserveScroll: true,
+                onSuccess: () => {
+                    // Sayfayı yenile ki güncel durum görünsün
+                    window.location.reload();
+                },
+            });
         }
     };
 

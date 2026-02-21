@@ -80,17 +80,55 @@ class ExamResource extends Resource
     {
         return $table
             ->columns([
-                //
+                Tables\Columns\TextColumn::make('title')
+                    ->label('Başlık')
+                    ->searchable()
+                    ->sortable()
+                    ->weight('bold'),
+                
+                Tables\Columns\TextColumn::make('time_limit')
+                    ->label('Süre')
+                    ->formatStateUsing(fn ($state) => $state . ' dakika')
+                    ->sortable(),
+                
+                Tables\Columns\TextColumn::make('question_limit')
+                    ->label('Soru Limiti')
+                    ->formatStateUsing(fn ($state) => $state ? $state . ' soru' : 'Tümü')
+                    ->sortable(),
+                
+                Tables\Columns\TextColumn::make('passing_score')
+                    ->label('Geçme Notu')
+                    ->formatStateUsing(fn ($state) => $state . '%')
+                    ->badge()
+                    ->color('success')
+                    ->sortable(),
+                
+                Tables\Columns\TextColumn::make('questions_count')
+                    ->label('Soru Sayısı')
+                    ->counts('questions')
+                    ->badge()
+                    ->color('info')
+                    ->sortable(),
+                
+                Tables\Columns\TextColumn::make('created_at')
+                    ->label('Oluşturulma')
+                    ->dateTime('d.m.Y H:i')
+                    ->sortable()
+                    ->toggleable(),
             ])
             ->filters([
                 //
             ])
             ->actions([
-                //
+                Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
-                //
-            ]);
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ])
+            ->defaultSort('created_at', 'desc');
     }
 
     public static function getRelations(): array
@@ -103,7 +141,9 @@ class ExamResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\EditExam::route('/'),
+            'index' => Pages\ListExams::route('/'),
+            'create' => Pages\CreateExam::route('/create'),
+            'edit' => Pages\EditExam::route('/{record}/edit'),
         ];
     }
 }

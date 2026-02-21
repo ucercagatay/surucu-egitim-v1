@@ -18,7 +18,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     
     // Course routes
     Route::get('/course/{id}', [CourseController::class, 'show'])->name('course.show');
-    Route::post('/course/{category}/video/{video}/complete', [CourseController::class, 'completeVideo'])->name('course.video.complete');
+    Route::post('/course/video/{video}/complete', [CourseController::class, 'completeVideo'])->name('course.video.complete');
     
     // Quiz routes
     Route::get('/quiz', [QuizController::class, 'index'])->name('quiz.index');

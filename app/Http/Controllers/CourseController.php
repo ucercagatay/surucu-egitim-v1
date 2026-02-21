@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Course;
+use App\Models\CourseVideo;
+use App\Models\LessonProgress;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -79,26 +82,95 @@ class CourseController extends Controller
 
     public function show(string $id): Response
     {
-        $category = $this->getCategoryInfo($id);
+        $user = auth()->user();
         
-        if (!$category) {
-            abort(404, 'Kategori bulunamadı');
+        // Course'u bul
+        $course = Course::where('id', $id)
+            ->orWhere('name', 'like', '%' . $id . '%')
+            ->first();
+        
+        if (!$course) {
+            // Eski slug sistemini destekle
+            $category = $this->getCategoryInfo($id);
+            if ($category) {
+                $course = Course::where('name', $category['name'])->first();
+            }
+        }
+        
+        if (!$course) {
+            abort(404, 'Kurs bulunamadı');
         }
 
-        $videos = $this->getVideosByCategory()[$id] ?? [];
-        $completedVideos = count(array_filter($videos, fn($v) => $v['completed']));
+        // Videoları çek
+        $videos = $course->videos()->orderBy('order')->get();
+        
+        // Kullanıcının tamamladığı videoları bul
+        $completedVideoIds = LessonProgress::where('user_id', $user->id)
+            ->whereIn('course_video_id', $videos->pluck('id'))
+            ->whereNotNull('completed_at')
+            ->pluck('course_video_id')
+            ->toArray();
+        
+        // Videoları formatla
+        $formattedVideos = $videos->map(function ($video) use ($completedVideoIds) {
+            return [
+                'id' => $video->id,
+                'title' => $video->title,
+                'description' => $video->description,
+                'duration' => $video->duration,
+                'url' => $video->video_url,
+                'completed' => in_array($video->id, $completedVideoIds),
+            ];
+        })->toArray();
+        
+        $completedVideos = count($completedVideoIds);
 
         return Inertia::render('Course/Watch', [
-            'category' => $category,
-            'videos' => $videos,
+            'category' => [
+                'id' => $course->id,
+                'name' => $course->name,
+                'description' => $course->description,
+                'icon' => $course->icon,
+            ],
+            'videos' => $formattedVideos,
             'completedVideos' => $completedVideos,
         ]);
     }
 
     public function completeVideo(Request $request, string $category, string $video)
     {
-        // TODO: Implement video completion logic with database
-        // For now, just return success
-        return back()->with('success', 'Video tamamlandı olarak işaretlendi');
+        $user = auth()->user();
+        
+        // Video ID'yi direkt kullan (route'dan gelen video ID)
+        $courseVideo = CourseVideo::find($video);
+        
+        if (!$courseVideo) {
+            return response()->json(['error' => 'Video bulunamadı'], 404);
+        }
+        
+        // Lesson progress kaydı oluştur veya güncelle
+        LessonProgress::updateOrCreate(
+            [
+                'user_id' => $user->id,
+                'course_video_id' => $courseVideo->id,
+            ],
+            [
+                'completed_at' => now(),
+            ]
+        );
+        
+        // Kursun tamamlanan video sayısını hesapla
+        $completedCount = LessonProgress::where('user_id', $user->id)
+            ->whereHas('courseVideo', function ($query) use ($courseVideo) {
+                $query->where('course_id', $courseVideo->course_id);
+            })
+            ->whereNotNull('completed_at')
+            ->count();
+        
+        return response()->json([
+            'success' => true,
+            'message' => 'Video tamamlandı olarak işaretlendi',
+            'completed_count' => $completedCount,
+        ]);
     }
 }
