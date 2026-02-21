@@ -223,8 +223,12 @@ composer install --no-dev --optimize-autoloader && \
 npm ci && \
 npm run build && \
 touch database/database.sqlite && \
+chmod 664 database/database.sqlite && \
+chmod 775 database && \
 php artisan migrate --force
 ```
+
+**Not:** Migration'lar build sırasında otomatik çalışacak. Ayrıca admin panelinden de migration/seeder çalıştırabilirsiniz (Kullanıcılar sayfası > Veritabanı İşlemleri).
 
 **Açıklama:**
 - `composer install --no-dev`: Sadece production dependency'leri yükler
