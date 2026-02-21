@@ -22,6 +22,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     
     // Quiz routes
     Route::get('/quiz', [QuizController::class, 'index'])->name('quiz.index');
+    Route::get('/quiz/{exam}', [QuizController::class, 'show'])->name('quiz.show');
     
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

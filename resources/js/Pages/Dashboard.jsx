@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Com
 import { Progress } from '@/Components/ui/progress';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
-export default function Dashboard({ categories = [], stats = {} }) {
+export default function Dashboard({ categories = [], stats = {}, exams = [] }) {
     const totalVideos = categories.reduce((sum, cat) => sum + cat.totalVideos, 0);
     const completedVideos = categories.reduce((sum, cat) => sum + cat.completedVideos, 0);
     const overallProgress = totalVideos > 0 ? (completedVideos / totalVideos) * 100 : 0;
@@ -38,21 +38,64 @@ export default function Dashboard({ categories = [], stats = {} }) {
                     </CardContent>
                 </Card>
 
-                <Link href={route('quiz.index')}>
-                    <Card className="bg-primary text-white cursor-pointer hover:bg-primary/90 transition-colors">
-                        <CardHeader className="flex flex-row items-center justify-between pb-2">
-                            <CardTitle className="text-sm text-white">Sınav Modu</CardTitle>
-                            <Trophy className="w-4 h-4 text-white" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl text-white">Quiz'e Başla</div>
-                            <p className="text-xs text-white/80 mt-1">
-                                Bilgini test et
-                            </p>
-                        </CardContent>
-                    </Card>
-                </Link>
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <CardTitle className="text-sm">Sınavlar</CardTitle>
+                        <Trophy className="w-4 h-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl">{exams.length}</div>
+                        <p className="text-xs text-muted-foreground mt-1">
+                            Mevcut sınav sayısı
+                        </p>
+                    </CardContent>
+                </Card>
             </div>
+
+            {/* Exams */}
+            {exams.length > 0 && (
+                <div className="mb-8">
+                    <div className="flex items-center justify-between mb-6">
+                        <h2 className="text-xl font-bold">Sınavlar</h2>
+                        <Link href={route('quiz.index')}>
+                            <Button variant="outline" size="sm">
+                                Tümünü Gör
+                            </Button>
+                        </Link>
+                    </div>
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {exams.slice(0, 3).map((exam) => (
+                            <Link key={exam.id} href={route('quiz.show', exam.id)}>
+                                <Card className="cursor-pointer hover:shadow-lg transition-all hover:border-primary h-full">
+                                    <CardHeader>
+                                        <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-3">
+                                            <Trophy className="w-6 h-6 text-primary" />
+                                        </div>
+                                        <CardTitle>{exam.title}</CardTitle>
+                                        <CardDescription>{exam.description || 'Sınav açıklaması'}</CardDescription>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="space-y-2">
+                                            <div className="flex justify-between text-sm">
+                                                <span className="text-muted-foreground">Süre</span>
+                                                <span>{exam.time_limit} dakika</span>
+                                            </div>
+                                            <div className="flex justify-between text-sm">
+                                                <span className="text-muted-foreground">Soru</span>
+                                                <span>{exam.questions_count} soru</span>
+                                            </div>
+                                            <div className="flex justify-between text-sm">
+                                                <span className="text-muted-foreground">Geçme Notu</span>
+                                                <span className="font-semibold text-primary">{exam.passing_score}%</span>
+                                            </div>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </Link>
+                        ))}
+                    </div>
+                </div>
+            )}
 
             {/* Categories */}
             <div>

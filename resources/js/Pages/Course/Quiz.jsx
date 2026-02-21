@@ -6,11 +6,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Com
 import { Progress } from '@/Components/ui/progress';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
-export default function Quiz({ questions = [] }) {
+export default function Quiz({ exam = null, questions = [] }) {
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
     const [selectedAnswers, setSelectedAnswers] = useState({});
     const [showResults, setShowResults] = useState(false);
-    const [timeLeft, setTimeLeft] = useState(1800);
+    const [timeLeft, setTimeLeft] = useState(exam?.time_limit ? exam.time_limit * 60 : 1800);
     const [quizStarted, setQuizStarted] = useState(false);
 
     useEffect(() => {
@@ -90,9 +90,9 @@ export default function Quiz({ questions = [] }) {
                             <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                                 <AlertCircle className="w-10 h-10 text-primary" />
                             </div>
-                            <CardTitle className="text-2xl">Sınav Moduna Hoş Geldiniz</CardTitle>
+                            <CardTitle className="text-2xl">{exam?.title || 'Sınav Moduna Hoş Geldiniz'}</CardTitle>
                             <CardDescription className="text-base">
-                                Gerçek bir sınav deneyimi yaşayın
+                                {exam?.description || 'Gerçek bir sınav deneyimi yaşayın'}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-6">
@@ -108,7 +108,7 @@ export default function Quiz({ questions = [] }) {
                                     <Clock className="w-5 h-5 text-primary mt-0.5" />
                                     <div>
                                         <p className="font-medium">Süre</p>
-                                        <p className="text-sm text-muted-foreground">30 dakika</p>
+                                        <p className="text-sm text-muted-foreground">{exam?.time_limit || 30} dakika</p>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-3">
@@ -134,7 +134,7 @@ export default function Quiz({ questions = [] }) {
     if (showResults) {
         const correctCount = calculateScore();
         const scorePercentage = questions.length > 0 ? (correctCount / questions.length) * 100 : 0;
-        const isPassed = scorePercentage >= 70;
+        const isPassed = scorePercentage >= (exam?.passing_score || 70);
 
         return (
             <AuthenticatedLayout>
@@ -226,9 +226,20 @@ export default function Quiz({ questions = [] }) {
                                 {currentQuestion?.category}
                             </span>
                         </div>
-                        <CardTitle className="text-xl">{currentQuestion?.question}</CardTitle>
+                        <CardTitle className="text-xl" dangerouslySetInnerHTML={{ __html: currentQuestion?.question_html || currentQuestion?.question }} />
                     </CardHeader>
                     <CardContent>
+                        {/* Soru Görseli */}
+                        {currentQuestion?.image && (
+                            <div className="mb-4">
+                                <img 
+                                    src={currentQuestion.image} 
+                                    alt="Soru görseli" 
+                                    className="w-full rounded-lg border"
+                                />
+                            </div>
+                        )}
+                        
                         <div className="space-y-3">
                             {currentQuestion?.options.map((option, index) => (
                                 <button
@@ -240,8 +251,8 @@ export default function Quiz({ questions = [] }) {
                                             : 'border-border hover:border-primary/50 hover:bg-secondary'
                                     }`}
                                 >
-                                    <div className="flex items-center gap-3">
-                                        <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
+                                    <div className="flex items-start gap-3">
+                                        <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5 ${
                                             selectedAnswers[currentQuestionIndex] === index
                                                 ? 'border-primary bg-primary'
                                                 : 'border-muted-foreground'
@@ -250,7 +261,19 @@ export default function Quiz({ questions = [] }) {
                                                 <CheckCircle2 className="w-4 h-4 text-white" />
                                             )}
                                         </div>
-                                        <span>{option}</span>
+                                        <div className="flex-1">
+                                            <span>{option}</span>
+                                            {/* Cevap Görseli */}
+                                            {currentQuestion?.option_images?.[index] && (
+                                                <div className="mt-2">
+                                                    <img 
+                                                        src={currentQuestion.option_images[index]} 
+                                                        alt={`Cevap ${String.fromCharCode(65 + index)} görseli`}
+                                                        className="max-w-full h-auto rounded border"
+                                                    />
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
                                 </button>
                             ))}

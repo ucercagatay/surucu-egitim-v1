@@ -137,7 +137,7 @@ class CourseController extends Controller
         ]);
     }
 
-    public function completeVideo(Request $request, string $category, string $video)
+    public function completeVideo(Request $request, string $video)
     {
         $user = auth()->user();
         
