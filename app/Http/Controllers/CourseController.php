@@ -145,7 +145,7 @@ class CourseController extends Controller
         $courseVideo = CourseVideo::find($video);
         
         if (!$courseVideo) {
-            return response()->json(['error' => 'Video bulunamadı'], 404);
+            return redirect()->back()->with('error', 'Video bulunamadı');
         }
         
         // Lesson progress kaydı oluştur veya güncelle
@@ -159,18 +159,7 @@ class CourseController extends Controller
             ]
         );
         
-        // Kursun tamamlanan video sayısını hesapla
-        $completedCount = LessonProgress::where('user_id', $user->id)
-            ->whereHas('courseVideo', function ($query) use ($courseVideo) {
-                $query->where('course_id', $courseVideo->course_id);
-            })
-            ->whereNotNull('completed_at')
-            ->count();
-        
-        return response()->json([
-            'success' => true,
-            'message' => 'Video tamamlandı olarak işaretlendi',
-            'completed_count' => $completedCount,
-        ]);
+        // Sayfayı sessizce geri yönlendir, pop-up gösterme
+        return redirect()->back();
     }
 }

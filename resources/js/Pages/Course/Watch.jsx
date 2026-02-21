@@ -1,4 +1,4 @@
-import { Link, useForm } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { ArrowLeft, CheckCircle2, PlayCircle } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card';
@@ -8,17 +8,18 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
 export default function Watch({ category, videos = [], completedVideos = 0 }) {
     const [selectedVideo, setSelectedVideo] = useState(videos[0] || null);
+    const [processing, setProcessing] = useState(false);
     const progressPercentage = videos.length > 0 ? (completedVideos / videos.length) * 100 : 0;
 
-    const { post, processing } = useForm();
-
     const handleMarkComplete = () => {
-        if (selectedVideo && !selectedVideo.completed) {
-            post(route('course.video.complete', { video: selectedVideo.id }), {
+        if (selectedVideo && !selectedVideo.completed && !processing) {
+            setProcessing(true);
+            
+            // Inertia ile POST isteği gönder, backend redirect döndürecek
+            router.post(route('course.video.complete', { video: selectedVideo.id }), {}, {
                 preserveScroll: true,
-                onSuccess: () => {
-                    // Sayfayı yenile ki güncel durum görünsün
-                    window.location.reload();
+                onFinish: () => {
+                    setProcessing(false);
                 },
             });
         }
