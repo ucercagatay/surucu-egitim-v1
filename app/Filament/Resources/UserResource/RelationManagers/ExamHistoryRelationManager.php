@@ -72,6 +72,23 @@ class ExamHistoryRelationManager extends RelationManager
                     ->badge()
                     ->color('danger'),
                 
+                TextColumn::make('total_questions')
+                    ->label('Toplam')
+                    ->formatStateUsing(fn ($state, $record) => $state ? "{$record->correct_count}/{$state}" : '-')
+                    ->badge()
+                    ->color('info')
+                    ->toggleable(),
+                
+                TextColumn::make('time_spent_seconds')
+                    ->label('Süre')
+                    ->formatStateUsing(function ($state) {
+                        if (!$state) return '-';
+                        $minutes = floor($state / 60);
+                        $seconds = $state % 60;
+                        return sprintf('%d:%02d', $minutes, $seconds);
+                    })
+                    ->toggleable(),
+                
                 TextColumn::make('completed_at')
                     ->label('Tarih')
                     ->dateTime('d.m.Y H:i')

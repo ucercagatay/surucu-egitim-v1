@@ -13,6 +13,8 @@ class ExamResult extends Model
         'score',
         'correct_count',
         'incorrect_count',
+        'total_questions',
+        'time_spent_seconds',
         'status',
         'completed_at',
     ];

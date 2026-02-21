@@ -13,6 +13,7 @@ use Filament\Tables\Table;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\Filter;
+use Filament\Tables\Actions\ViewAction;
 use Illuminate\Database\Eloquent\Builder;
 
 class ExamResultResource extends Resource
@@ -99,6 +100,23 @@ class ExamResultResource extends Resource
                     ->color('danger')
                     ->toggleable(),
                 
+                TextColumn::make('total_questions')
+                    ->label('Toplam Soru')
+                    ->formatStateUsing(fn ($state, $record) => $state ? "{$record->correct_count}/{$state}" : '-')
+                    ->badge()
+                    ->color('info')
+                    ->toggleable(),
+                
+                TextColumn::make('time_spent_seconds')
+                    ->label('Süre')
+                    ->formatStateUsing(function ($state) {
+                        if (!$state) return '-';
+                        $minutes = floor($state / 60);
+                        $seconds = $state % 60;
+                        return sprintf('%d:%02d', $minutes, $seconds);
+                    })
+                    ->toggleable(),
+                
                 TextColumn::make('completed_at')
                     ->label('Tarih')
                     ->dateTime('d.m.Y H:i')
@@ -133,7 +151,7 @@ class ExamResultResource extends Resource
                     }),
             ])
             ->actions([
-                // Salt okunur - edit/delete yok
+                ViewAction::make(),
             ])
             ->bulkActions([
                 // Salt okunur - bulk actions yok
@@ -152,6 +170,7 @@ class ExamResultResource extends Resource
     {
         return [
             'index' => Pages\ListExamResults::route('/'),
+            'view' => Pages\ViewExamResult::route('/{record}'),
         ];
     }
 }

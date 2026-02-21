@@ -84,6 +84,18 @@ class UserResource extends Resource
                             ->default(false),
                     ])
                     ->columns(2),
+
+                Forms\Components\Section::make('Üyelik Bilgileri')
+                    ->schema([
+                        Forms\Components\DateTimePicker::make('membership_expires_at')
+                            ->label('Üyelik Bitiş Tarihi')
+                            ->helperText('Kullanıcının üyeliğinin ne zaman sona ereceğini belirtin')
+                            ->native(false)
+                            ->displayFormat('d.m.Y H:i')
+                            ->timezone('Europe/Istanbul')
+                            ->default(now()->addMonths(3)), // Varsayılan 3 ay
+                    ])
+                    ->columns(1),
             ]);
     }
 
@@ -121,6 +133,26 @@ class UserResource extends Resource
                     ->label('SMS Onayı')
                     ->boolean()
                     ->sortable(),
+                Tables\Columns\TextColumn::make('membership_expires_at')
+                    ->label('Üyelik Bitişi')
+                    ->dateTime('d.m.Y H:i')
+                    ->sortable()
+                    ->badge()
+                    ->formatStateUsing(function ($state, $record) {
+                        if (!$state) return 'Belirtilmemiş';
+                        $daysLeft = now()->diffInDays($state, false);
+                        if ($daysLeft < 0) return 'Süresi Dolmuş';
+                        if ($daysLeft == 0) return 'Bugün Bitiyor';
+                        return $daysLeft . ' gün kaldı';
+                    })
+                    ->color(function ($record) {
+                        if (!$record->membership_expires_at) return 'gray';
+                        $daysLeft = now()->diffInDays($record->membership_expires_at, false);
+                        if ($daysLeft < 0) return 'danger'; // Süresi dolmuş
+                        if ($daysLeft <= 30) return 'warning'; // 30 gün içinde bitiyor
+                        return 'success';
+                    })
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Oluşturulma')
                     ->dateTime('d.m.Y H:i')

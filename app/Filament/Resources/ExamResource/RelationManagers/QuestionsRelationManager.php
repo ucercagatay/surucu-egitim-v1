@@ -80,24 +80,56 @@ class QuestionsRelationManager extends RelationManager
                         Grid::make(2)
                             ->schema([
                                 Textarea::make('option_a')
-                                    ->label('A) Şıkkı')
+                                    ->label('A) Şıkkı Metni')
                                     ->required()
                                     ->rows(3),
+                                
+                                FileUpload::make('option_a_image')
+                                    ->label('A) Şıkkı Görseli')
+                                    ->image()
+                                    ->imageEditor()
+                                    ->directory('questions/options')
+                                    ->visibility('public')
+                                    ->imagePreviewHeight('150'),
                                 
                                 Textarea::make('option_b')
-                                    ->label('B) Şıkkı')
+                                    ->label('B) Şıkkı Metni')
                                     ->required()
                                     ->rows(3),
+                                
+                                FileUpload::make('option_b_image')
+                                    ->label('B) Şıkkı Görseli')
+                                    ->image()
+                                    ->imageEditor()
+                                    ->directory('questions/options')
+                                    ->visibility('public')
+                                    ->imagePreviewHeight('150'),
                                 
                                 Textarea::make('option_c')
-                                    ->label('C) Şıkkı')
+                                    ->label('C) Şıkkı Metni')
                                     ->required()
                                     ->rows(3),
                                 
+                                FileUpload::make('option_c_image')
+                                    ->label('C) Şıkkı Görseli')
+                                    ->image()
+                                    ->imageEditor()
+                                    ->directory('questions/options')
+                                    ->visibility('public')
+                                    ->imagePreviewHeight('150'),
+                                
                                 Textarea::make('option_d')
-                                    ->label('D) Şıkkı')
+                                    ->label('D) Şıkkı Metni')
                                     ->required()
                                     ->rows(3),
+                                
+                                FileUpload::make('option_d_image')
+                                    ->label('D) Şıkkı Görseli')
+                                    ->image()
+                                    ->imageEditor()
+                                    ->directory('questions/options')
+                                    ->visibility('public')
+                                    ->imagePreviewHeight('150'),
                             ]),
                     ]),
 

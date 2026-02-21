@@ -28,6 +28,7 @@ class User extends Authenticatable implements FilamentUser
         'phone',
         'is_sms_approved',
         'role',
+        'membership_expires_at',
     ];
 
     /**
@@ -51,6 +52,7 @@ class User extends Authenticatable implements FilamentUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_sms_approved' => 'boolean',
+            'membership_expires_at' => 'datetime',
         ];
     }
 
@@ -78,5 +80,13 @@ class User extends Authenticatable implements FilamentUser
     public function examResults(): HasMany
     {
         return $this->hasMany(ExamResult::class);
+    }
+
+    /**
+     * Görüntülenen reklamlar
+     */
+    public function advertisementViews(): HasMany
+    {
+        return $this->hasMany(\App\Models\AdvertisementView::class);
     }
 }

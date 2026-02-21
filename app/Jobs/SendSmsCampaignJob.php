@@ -224,6 +224,48 @@ class SendSmsCampaignJob implements ShouldQueue
                     ];
                 })->toArray();
                 
+            case 'active_students':
+                Log::debug('SMS Campaign Job: Güncel öğrenciler (aktif üyelik) çekiliyor');
+                $users = User::whereNotNull('phone')
+                    ->where('is_sms_approved', true)
+                    ->where('role', 'student')
+                    ->where(function ($query) {
+                        $query->whereNull('membership_expires_at')
+                            ->orWhere('membership_expires_at', '>=', now());
+                    })
+                    ->get();
+                
+                Log::debug('SMS Campaign Job: Güncel öğrenci sayısı', [
+                    'count' => $users->count(),
+                ]);
+                
+                return $users->map(function ($user) {
+                    return [
+                        'user_id' => $user->id,
+                        'phone' => $user->phone,
+                    ];
+                })->toArray();
+                
+            case 'expired_students':
+                Log::debug('SMS Campaign Job: Eski öğrenciler (süresi dolmuş) çekiliyor');
+                $users = User::whereNotNull('phone')
+                    ->where('is_sms_approved', true)
+                    ->where('role', 'student')
+                    ->whereNotNull('membership_expires_at')
+                    ->where('membership_expires_at', '<', now())
+                    ->get();
+                
+                Log::debug('SMS Campaign Job: Eski öğrenci sayısı', [
+                    'count' => $users->count(),
+                ]);
+                
+                return $users->map(function ($user) {
+                    return [
+                        'user_id' => $user->id,
+                        'phone' => $user->phone,
+                    ];
+                })->toArray();
+                
             case 'all_admins':
                 Log::debug('SMS Campaign Job: Tüm adminler çekiliyor');
                 $users = User::whereNotNull('phone')

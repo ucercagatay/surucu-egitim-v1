@@ -13,9 +13,13 @@ class Question extends Model
         'image_path',
         'topic',
         'option_a',
+        'option_a_image',
         'option_b',
+        'option_b_image',
         'option_c',
+        'option_c_image',
         'option_d',
+        'option_d_image',
         'correct_answer',
         'order',
     ];

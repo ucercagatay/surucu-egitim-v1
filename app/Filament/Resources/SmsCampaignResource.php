@@ -55,6 +55,8 @@ class SmsCampaignResource extends Resource
                             ->label('Hedef Kitle')
                             ->options([
                                 'all_students' => 'Tüm Öğrenciler',
+                                'active_students' => 'Güncel Öğrenciler (Aktif Üyelik)',
+                                'expired_students' => 'Eski Öğrenciler (Süresi Dolmuş)',
                                 'all_admins' => 'Tüm Adminler',
                                 'custom_list' => 'Özel Liste',
                                 'custom_group' => 'Özel Rehber Grubu',
@@ -101,13 +103,23 @@ class SmsCampaignResource extends Resource
                     ->label('Hedef Kitle')
                     ->formatStateUsing(fn ($state): string => match ($state) {
                         'all_students' => 'Tüm Öğrenciler',
+                        'active_students' => 'Güncel Öğrenciler',
+                        'expired_students' => 'Eski Öğrenciler',
                         'all_admins' => 'Tüm Adminler',
                         'custom_list' => 'Özel Liste',
                         'custom_group' => 'Özel Rehber Grubu',
                         default => $state ?? '-',
                     })
                     ->badge()
-                    ->color('gray'),
+                    ->color(fn (string $state): string => match ($state) {
+                        'all_students' => 'success',
+                        'active_students' => 'success',
+                        'expired_students' => 'warning',
+                        'all_admins' => 'info',
+                        'custom_list' => 'warning',
+                        'custom_group' => 'primary',
+                        default => 'gray',
+                    }),
                 
                 TextColumn::make('group.title')
                     ->label('Rehber Grubu')
