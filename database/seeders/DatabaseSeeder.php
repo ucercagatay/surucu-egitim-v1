@@ -11,6 +11,13 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        // Canlıda demo kurs/öğrenci hesapları (bilinen şifrelerle) asla oluşturulmaz.
+        if (app()->isProduction()) {
+            $this->call(AdminUserSeeder::class);
+
+            return;
+        }
+
         $this->call([
             FrontendDataSeeder::class,
         ]);
