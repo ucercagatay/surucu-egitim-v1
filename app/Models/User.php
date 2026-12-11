@@ -6,6 +6,7 @@ namespace App\Models;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -15,6 +16,16 @@ class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
+
+    public const ROLE_ADMIN = 'admin';
+    public const ROLE_SCHOOL_ADMIN = 'school_admin';
+    public const ROLE_STUDENT = 'student';
+
+    public const ROLE_LABELS = [
+        self::ROLE_ADMIN => 'Admin',
+        self::ROLE_SCHOOL_ADMIN => 'Kurs Yöneticisi',
+        self::ROLE_STUDENT => 'Öğrenci',
+    ];
 
     /**
      * The attributes that are mass assignable.
@@ -28,6 +39,7 @@ class User extends Authenticatable implements FilamentUser
         'phone',
         'is_sms_approved',
         'role',
+        'school_id',
         'membership_expires_at',
     ];
 
@@ -61,7 +73,55 @@ class User extends Authenticatable implements FilamentUser
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->role === 'admin';
+        return match ($panel->getId()) {
+            'admin' => $this->role === self::ROLE_ADMIN,
+            'school' => $this->role === self::ROLE_SCHOOL_ADMIN
+                && $this->school !== null
+                && ! $this->school->isSuspended(),
+            default => false,
+        };
+    }
+
+    public function school(): BelongsTo
+    {
+        return $this->belongsTo(School::class);
+    }
+
+    public function isSchoolAdmin(): bool
+    {
+        return $this->role === self::ROLE_SCHOOL_ADMIN;
+    }
+
+    /**
+     * Why this user may not use the site right now, or null when access is fine.
+     * Admins are never blocked; students without a school are the platform's own students.
+     */
+    public function accessBlockReason(): ?string
+    {
+        if ($this->role === self::ROLE_ADMIN) {
+            return null;
+        }
+
+        if ($this->school?->isSuspended()) {
+            return 'Bağlı olduğunuz sürücü kursunun erişimi askıya alınmıştır. Lütfen kursunuzla iletişime geçin.';
+        }
+
+        if ($this->hasExpiredMembership()) {
+            return 'Üyeliğinizin süresi dolmuştur. Lütfen kurs yönetimiyle iletişime geçin.';
+        }
+
+        return null;
+    }
+
+    /**
+     * Students lose access once their membership end date has passed.
+     * Admins are never blocked; a null end date means no expiry.
+     */
+    public function hasExpiredMembership(): bool
+    {
+        return $this->role === self::ROLE_STUDENT
+            && $this->membership_expires_at !== null
+            && $this->membership_expires_at->isPast();
     }
 
     /**

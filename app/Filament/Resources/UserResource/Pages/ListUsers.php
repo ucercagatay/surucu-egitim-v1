@@ -51,7 +51,11 @@ class ListUsers extends ListRecords
                     ->modalHeading('Frontend Verilerini Yükle')
                     ->modalDescription('Bu işlem frontend\'deki tüm mock dataları (kurslar, videolar, sorular) veritabanına yükleyecektir. Devam etmek istiyor musunuz?')
                     ->modalSubmitActionLabel('Evet, Yükle')
+                    // Demo seeder resets passwords to "password"; never allow it in production.
+                    ->hidden(fn (): bool => app()->isProduction())
                     ->action(function () {
+                        abort_if(app()->isProduction(), 403);
+
                         try {
                             Artisan::call('db:seed', [
                                 '--class' => 'FrontendDataSeeder',

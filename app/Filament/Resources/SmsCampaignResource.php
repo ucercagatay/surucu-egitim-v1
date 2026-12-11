@@ -67,6 +67,16 @@ class SmsCampaignResource extends Resource
                             ->live()
                             ->helperText('SMS gönderilecek kitleyi seçin'),
                         
+                        Select::make('school_id')
+                            ->label('Sürücü Kursu')
+                            ->relationship('school', 'name')
+                            ->placeholder('Tüm kurslar')
+                            ->visible(fn ($get) => in_array($get('target_audience'), ['all_students', 'active_students', 'expired_students'], true))
+                            ->native(false)
+                            ->helperText('Boş bırakılırsa tüm kursların öğrencilerine gider')
+                            ->searchable()
+                            ->preload(),
+
                         Select::make('sms_group_id')
                             ->label('Rehber Grubu')
                             ->relationship('group', 'title')

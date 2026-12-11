@@ -61,7 +61,9 @@ class SmsLogsRelationManager extends RelationManager
                     ->limit(100)
                     ->tooltip(fn ($record) => $record->error_message)
                     ->wrap()
-                    ->html() // HTML formatında göster (satır atlamaları için)
+                    // Escape the API response first; only the line breaks are rendered as HTML.
+                    ->formatStateUsing(fn (?string $state): string => nl2br(e($state ?? '')))
+                    ->html()
                     ->toggleable(),
                 
                 TextColumn::make('created_at')

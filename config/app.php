@@ -97,6 +97,13 @@ return [
 
     'cipher' => 'AES-256-CBC',
 
+    /*
+    | Trusted proxies: "*" behind a load balancer, comma-separated IPs,
+    | or empty when the app is served directly (e.g. shared hosting).
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     'key' => env('APP_KEY'),
 
     'previous_keys' => [

@@ -49,8 +49,12 @@ class VatanSmsService
                 return $phone;
             }, $phones);
 
+            // Phone numbers are personal data; log only masked values.
             Log::debug('VatanSMS: Formatlanmış telefon numaraları', [
-                'formatted_phones' => $formattedPhones,
+                'formatted_phones' => array_map(
+                    fn (string $phone): string => substr($phone, 0, 4) . '***' . substr($phone, -2),
+                    $formattedPhones,
+                ),
                 'count' => count($formattedPhones),
             ]);
 
@@ -66,9 +70,10 @@ class VatanSmsService
                 'url' => $url,
                 'sender' => $this->sender, // Gönderici adı eklendi
                 'request_data' => array_merge($requestData, [
-                    'api_id' => substr($this->apiId, 0, 10) . '...',
-                    'api_key' => substr($this->apiKey, 0, 10) . '...',
+                    'api_id' => substr($this->apiId, 0, 4) . '...',
+                    'api_key' => '***',
                     'sender' => $this->sender, // Gönderici adı açıkça gösteriliyor
+                    'phones' => count($formattedPhones) . ' numara',
                 ]),
             ]);
 

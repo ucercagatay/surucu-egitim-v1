@@ -11,8 +11,6 @@ RUN apt-get update && apt-get install -y \
     libicu-dev \
     zip \
     unzip \
-    sqlite3 \
-    libsqlite3-dev \
     nodejs \
     npm
 
@@ -20,7 +18,7 @@ RUN apt-get update && apt-get install -y \
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Install PHP extensions
-RUN docker-php-ext-install pdo_sqlite mbstring exif pcntl bcmath gd zip intl
+RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip intl
 
 # Get Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -37,13 +35,10 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction
 # Install npm dependencies and build
 RUN npm ci && npm run build
 
-# Create SQLite database
-RUN touch database/database.sqlite && chmod 664 database/database.sqlite
-
 # Set permissions
-RUN chmod -R 775 storage bootstrap/cache database
+RUN chmod -R 775 storage bootstrap/cache
 
 EXPOSE 8080
 
-# Start the application
-CMD php artisan migrate --force && php artisan db:seed --force && php artisan serve --host=0.0.0.0 --port=8080
+# Start the application (DB_* env vars must point to the MySQL server)
+CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8080

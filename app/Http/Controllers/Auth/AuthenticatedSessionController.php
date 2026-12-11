@@ -26,6 +26,10 @@ class AuthenticatedSessionController extends Controller
             if ($user->role === 'admin') {
                 return redirect('/admin');
             }
+
+            if ($user->isSchoolAdmin()) {
+                return redirect('/panel');
+            }
             
             // Öğrenci ise dashboard'a yönlendir
             return redirect()->route('dashboard');
@@ -45,6 +49,11 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
+
+        // Driving school managers work in their own panel, not the student area.
+        if ($request->user()->isSchoolAdmin()) {
+            return redirect()->intended('/panel');
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

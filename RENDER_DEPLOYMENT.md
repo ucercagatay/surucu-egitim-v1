@@ -109,6 +109,8 @@ APP_KEY=base64:YOUR_APP_KEY_HERE
 APP_DEBUG=false
 APP_TIMEZONE=Europe/Istanbul
 APP_URL=https://your-app-name.onrender.com
+# Render sits behind a load balancer, so forwarded headers must be trusted
+TRUSTED_PROXIES=*
 
 # Database (SQLite)
 DB_CONNECTION=sqlite

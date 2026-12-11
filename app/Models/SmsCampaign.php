@@ -13,6 +13,7 @@ class SmsCampaign extends Model
         'message',
         'target_audience',
         'sms_group_id',
+        'school_id',
         'status',
         'total_count',
         'success_count',
@@ -25,6 +26,11 @@ class SmsCampaign extends Model
         return [
             'sent_at' => 'datetime',
         ];
+    }
+
+    public function school(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(School::class);
     }
 
     public function logs(): HasMany

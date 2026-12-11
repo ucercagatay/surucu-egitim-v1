@@ -84,16 +84,18 @@ class CourseController extends Controller
     {
         $user = auth()->user();
         
-        // Course'u bul
-        $course = Course::where('id', $id)
-            ->orWhere('name', 'like', '%' . $id . '%')
-            ->first();
-        
+        // Only active courses are visible to students.
+        $course = ctype_digit($id)
+            ? Course::where('is_active', true)->whereKey((int) $id)->first()
+            : null;
+
         if (!$course) {
             // Eski slug sistemini destekle
             $category = $this->getCategoryInfo($id);
             if ($category) {
-                $course = Course::where('name', $category['name'])->first();
+                $course = Course::where('is_active', true)
+                    ->where('name', $category['name'])
+                    ->first();
             }
         }
         
@@ -142,7 +144,9 @@ class CourseController extends Controller
         $user = auth()->user();
         
         // Video ID'yi direkt kullan (route'dan gelen video ID)
-        $courseVideo = CourseVideo::find($video);
+        $courseVideo = CourseVideo::whereKey($video)
+            ->whereHas('course', fn ($query) => $query->where('is_active', true))
+            ->first();
         
         if (!$courseVideo) {
             return redirect()->back()->with('error', 'Video bulunamadı');

@@ -211,6 +211,7 @@ class SendSmsCampaignJob implements ShouldQueue
                 $users = User::whereNotNull('phone')
                     ->where('is_sms_approved', true)
                     ->where('role', 'student')
+                    ->when($this->campaign->school_id, fn ($query, $schoolId) => $query->where('school_id', $schoolId))
                     ->get();
                 
                 Log::debug('SMS Campaign Job: Öğrenci sayısı', [
@@ -229,6 +230,7 @@ class SendSmsCampaignJob implements ShouldQueue
                 $users = User::whereNotNull('phone')
                     ->where('is_sms_approved', true)
                     ->where('role', 'student')
+                    ->when($this->campaign->school_id, fn ($query, $schoolId) => $query->where('school_id', $schoolId))
                     ->where(function ($query) {
                         $query->whereNull('membership_expires_at')
                             ->orWhere('membership_expires_at', '>=', now());
@@ -251,6 +253,7 @@ class SendSmsCampaignJob implements ShouldQueue
                 $users = User::whereNotNull('phone')
                     ->where('is_sms_approved', true)
                     ->where('role', 'student')
+                    ->when($this->campaign->school_id, fn ($query, $schoolId) => $query->where('school_id', $schoolId))
                     ->whereNotNull('membership_expires_at')
                     ->where('membership_expires_at', '<', now())
                     ->get();

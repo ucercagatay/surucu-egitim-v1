@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { Input } from '@/Components/ui/input';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card';
@@ -9,6 +9,11 @@ export default function Login() {
         email: '',
         password: '',
     });
+
+    // Errors from a redirect (e.g. expired membership, suspended school) arrive as page props,
+    // not through useForm, which only holds errors from this form's own submissions.
+    const pageErrors = usePage().props.errors ?? {};
+    const emailError = errors.email ?? pageErrors.email;
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -42,8 +47,8 @@ export default function Login() {
                                 onChange={(e) => setData('email', e.target.value)}
                                 className="bg-input-background border-border"
                             />
-                            {errors.email && (
-                                <p className="text-destructive text-sm">{errors.email}</p>
+                            {emailError && (
+                                <p className="text-destructive text-sm">{emailError}</p>
                             )}
                         </div>
                         <div className="space-y-2">

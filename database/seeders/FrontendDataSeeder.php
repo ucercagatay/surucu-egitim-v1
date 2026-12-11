@@ -10,6 +10,7 @@ use App\Models\Exam;
 use App\Models\ExamResult;
 use App\Models\LessonProgress;
 use App\Models\Question;
+use App\Models\School;
 use App\Models\SmsCampaign;
 use App\Models\SmsGroup;
 use App\Models\SmsGroupMember;
@@ -23,6 +24,7 @@ class FrontendDataSeeder extends Seeder
     public function run(): void
     {
         $users = $this->seedUsers();
+        $this->seedSchools($users);
         $courses = $this->seedCourses();
         $exams = $this->seedExams();
 
@@ -106,6 +108,61 @@ class FrontendDataSeeder extends Seeder
         $this->command->info(sprintf('%d kullanıcı hazırlandı.', $users->count()));
 
         return $users;
+    }
+
+    /**
+     * Two demo driving schools, each with a manager account (password: password) and some students.
+     */
+    private function seedSchools(Collection $users): void
+    {
+        $schools = [
+            [
+                'name' => 'Demo Sürücü Kursu',
+                'city' => 'İstanbul',
+                'phone' => '02120000001',
+                'student_limit' => 100,
+                'manager' => ['email' => 'kurs@example.com', 'name' => 'Demo Kurs Yöneticisi'],
+                'students' => ['student@example.com', 'mehmet.kaya@example.com', 'zeynep.arslan@example.com'],
+            ],
+            [
+                'name' => 'Yıldız Sürücü Kursu',
+                'city' => 'Ankara',
+                'phone' => '03120000002',
+                'student_limit' => null,
+                'manager' => ['email' => 'yildiz@example.com', 'name' => 'Yıldız Kurs Yöneticisi'],
+                'students' => ['can.yildiz@example.com', 'selin.oz@example.com', 'emir.turan@example.com'],
+            ],
+        ];
+
+        foreach ($schools as $data) {
+            $school = School::updateOrCreate(
+                ['name' => $data['name']],
+                [
+                    'city' => $data['city'],
+                    'phone' => $data['phone'],
+                    'is_active' => true,
+                    'license_expires_at' => now()->addYear(),
+                    'student_limit' => $data['student_limit'],
+                ],
+            );
+
+            User::updateOrCreate(
+                ['email' => $data['manager']['email']],
+                [
+                    'name' => $data['manager']['name'],
+                    'role' => User::ROLE_SCHOOL_ADMIN,
+                    'school_id' => $school->id,
+                    'password' => 'password',
+                    'email_verified_at' => now(),
+                ],
+            );
+
+            User::whereIn('email', $data['students'])->update(['school_id' => $school->id]);
+        }
+
+        $users->each->refresh();
+
+        $this->command->info(count($schools) . ' sürücü kursu hazırlandı.');
     }
 
     private function seedCourses(): Collection

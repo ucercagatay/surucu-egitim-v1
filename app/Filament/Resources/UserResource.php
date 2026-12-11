@@ -53,13 +53,21 @@ class UserResource extends Resource
                             ->maxLength(255),
                         Forms\Components\Select::make('role')
                             ->label('Rol')
-                            ->options([
-                                'admin' => 'Admin',
-                                'student' => 'Öğrenci',
-                            ])
+                            ->options(User::ROLE_LABELS)
                             ->required()
-                            ->default('student')
-                            ->native(false),
+                            ->default(User::ROLE_STUDENT)
+                            ->native(false)
+                            ->live(),
+                        Forms\Components\Select::make('school_id')
+                            ->label('Sürücü Kursu')
+                            ->relationship('school', 'name')
+                            ->searchable()
+                            ->preload()
+                            ->native(false)
+                            ->helperText('Öğrenci için boş bırakılırsa doğrudan platforma bağlı olur.')
+                            ->visible(fn (Forms\Get $get): bool => $get('role') !== User::ROLE_ADMIN)
+                            ->required(fn (Forms\Get $get): bool => $get('role') === User::ROLE_SCHOOL_ADMIN)
+                            ->dehydrateStateUsing(fn ($state, Forms\Get $get) => $get('role') === User::ROLE_ADMIN ? null : $state),
                         Forms\Components\TextInput::make('password')
                             ->label('Şifre')
                             ->password()
@@ -117,18 +125,20 @@ class UserResource extends Resource
                     ->default('-'),
                 Tables\Columns\TextColumn::make('role')
                     ->label('Rol')
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'admin' => 'Admin',
-                        'student' => 'Öğrenci',
-                        default => $state,
-                    })
+                    ->formatStateUsing(fn (string $state): string => User::ROLE_LABELS[$state] ?? $state)
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
-                        'admin' => 'danger',
-                        'student' => 'success',
+                        User::ROLE_ADMIN => 'danger',
+                        User::ROLE_SCHOOL_ADMIN => 'warning',
+                        User::ROLE_STUDENT => 'success',
                         default => 'gray',
                     })
                     ->sortable(),
+                Tables\Columns\TextColumn::make('school.name')
+                    ->label('Sürücü Kursu')
+                    ->searchable()
+                    ->sortable()
+                    ->placeholder('-'),
                 Tables\Columns\IconColumn::make('is_sms_approved')
                     ->label('SMS Onayı')
                     ->boolean()
@@ -140,7 +150,7 @@ class UserResource extends Resource
                     ->badge()
                     ->formatStateUsing(function ($state, $record) {
                         if (!$state) return 'Belirtilmemiş';
-                        $daysLeft = now()->diffInDays($state, false);
+                        $daysLeft = (int) now()->diffInDays($state, false);
                         if ($daysLeft < 0) return 'Süresi Dolmuş';
                         if ($daysLeft == 0) return 'Bugün Bitiyor';
                         return $daysLeft . ' gün kaldı';
@@ -162,11 +172,13 @@ class UserResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('role')
                     ->label('Rol')
-                    ->options([
-                        'admin' => 'Admin',
-                        'student' => 'Öğrenci',
-                    ])
+                    ->options(User::ROLE_LABELS)
                     ->native(false),
+                Tables\Filters\SelectFilter::make('school_id')
+                    ->label('Sürücü Kursu')
+                    ->relationship('school', 'name')
+                    ->searchable()
+                    ->preload(),
                 Tables\Filters\TernaryFilter::make('is_sms_approved')
                     ->label('SMS Onayı')
                     ->placeholder('Tümü')

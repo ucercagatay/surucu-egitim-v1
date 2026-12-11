@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ArrowLeft, Clock, CheckCircle2, XCircle, AlertCircle } from 'lucide-react';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card';
@@ -12,6 +12,13 @@ export default function Quiz({ exam = null, questions = [] }) {
     const [showResults, setShowResults] = useState(false);
     const [timeLeft, setTimeLeft] = useState(exam?.time_limit ? exam.time_limit * 60 : 1800);
     const [quizStarted, setQuizStarted] = useState(false);
+    const [result, setResult] = useState(null);
+    const [submitting, setSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState(null);
+    // The timer callback outlives renders, so it reads the latest answers from a ref.
+    const selectedAnswersRef = useRef(selectedAnswers);
+    selectedAnswersRef.current = selectedAnswers;
+    const submittedRef = useRef(false);
 
     useEffect(() => {
         if (quizStarted && !showResults && timeLeft > 0) {
@@ -58,18 +65,33 @@ export default function Quiz({ exam = null, questions = [] }) {
         }
     };
 
-    const calculateScore = () => {
-        let correct = 0;
-        questions.forEach((question, index) => {
-            if (selectedAnswers[index] === question.correctAnswer) {
-                correct++;
-            }
-        });
-        return correct;
-    };
+    // Grading happens on the server; the browser never receives the correct answers.
+    const handleFinishQuiz = async () => {
+        if (submittedRef.current) {
+            return;
+        }
+        submittedRef.current = true;
+        setSubmitting(true);
+        setSubmitError(null);
 
-    const handleFinishQuiz = () => {
-        setShowResults(true);
+        const answers = {};
+        questions.forEach((question, index) => {
+            const answer = selectedAnswersRef.current[index];
+            answers[question.id] = answer === undefined ? null : answer;
+        });
+
+        try {
+            const { data } = await window.axios.post(route('quiz.submit', exam.id), { answers });
+            setResult(data);
+            setShowResults(true);
+        } catch (error) {
+            submittedRef.current = false;
+            setSubmitError(
+                error.response?.data?.message || 'Sınav gönderilemedi. Lütfen tekrar deneyin.'
+            );
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     const answeredCount = Object.keys(selectedAnswers).length;
@@ -131,10 +153,10 @@ export default function Quiz({ exam = null, questions = [] }) {
         );
     }
 
-    if (showResults) {
-        const correctCount = calculateScore();
-        const scorePercentage = questions.length > 0 ? (correctCount / questions.length) * 100 : 0;
-        const isPassed = scorePercentage >= (exam?.passing_score || 70);
+    if (showResults && result) {
+        const correctCount = result.correct_count;
+        const scorePercentage = result.score;
+        const isPassed = result.passed;
 
         return (
             <AuthenticatedLayout>
@@ -160,7 +182,7 @@ export default function Quiz({ exam = null, questions = [] }) {
                         <CardContent className="space-y-6">
                             <div className="text-center">
                                 <div className="text-5xl font-bold text-primary mb-2">
-                                    {correctCount}/{questions.length}
+                                    {correctCount}/{result.total_questions}
                                 </div>
                                 <p className="text-muted-foreground">Doğru Cevap</p>
                             </div>
@@ -296,10 +318,10 @@ export default function Quiz({ exam = null, questions = [] }) {
                             {currentQuestionIndex === questions.length - 1 ? (
                                 <Button
                                     onClick={handleFinishQuiz}
-                                    disabled={answeredCount < questions.length}
+                                    disabled={(answeredCount < questions.length && timeLeft > 0) || submitting}
                                     className="ml-auto"
                                 >
-                                    Sınavı Bitir
+                                    {submitting ? 'Gönderiliyor...' : 'Sınavı Bitir'}
                                 </Button>
                             ) : (
                                 <Button
@@ -310,6 +332,9 @@ export default function Quiz({ exam = null, questions = [] }) {
                                 </Button>
                             )}
                         </div>
+                        {submitError && (
+                            <p className="text-destructive text-sm mt-4">{submitError}</p>
+                        )}
                     </CardContent>
                 </Card>
 

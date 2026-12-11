@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
-use App\Models\Exam;
 use App\Models\LessonProgress;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -42,9 +41,7 @@ class DashboardController extends Controller
             ];
         })->toArray();
 
-        // Sınavları çek
-        $exams = Exam::withCount('questions')->get();
-        
+
         $stats = [
             'totalVideos' => array_sum(array_column($categories, 'totalVideos')),
             'completedVideos' => array_sum(array_column($categories, 'completedVideos')),
@@ -53,17 +50,7 @@ class DashboardController extends Controller
         return Inertia::render('Dashboard', [
             'categories' => $categories,
             'stats' => $stats,
-            'exams' => $exams->map(function ($exam) {
-                return [
-                    'id' => $exam->id,
-                    'title' => $exam->title,
-                    'description' => $exam->description,
-                    'time_limit' => $exam->time_limit,
-                    'question_limit' => $exam->question_limit,
-                    'passing_score' => $exam->passing_score,
-                    'questions_count' => $exam->questions_count,
-                ];
-            })->toArray(),
+            'exams' => QuizController::examsForSchool($user->school_id),
         ]);
     }
 }
