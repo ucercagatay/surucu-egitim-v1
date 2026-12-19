@@ -14,7 +14,7 @@ Tek domain, tüm sürücü kursları aynı adresten kullanır:
 
 cPanel'de kontrol edin:
 
-- **PHP 8.2 veya üzeri** (8.3 önerilir): *Select PHP Version* veya *MultiPHP Manager*
+- **PHP 8.3 veya üzeri**: *Select PHP Version* veya *MultiPHP Manager*
 - **PHP eklentileri**: `pdo_mysql`, `mbstring`, `intl`, `fileinfo`, `openssl`, `curl`, `zip`, `gd`, `bcmath`, `tokenizer`, `xml`, `ctype`
   (Filament için `intl` şarttır; çoğu pakette kapalı gelir, işaretleyin.)
 - **SSH / Terminal erişimi** (cPanel → *Terminal*). Yoksa Güzel Hosting destekten açtırın; aşağıdaki komutlar için gerekli.
@@ -123,7 +123,7 @@ MAIL_PASSWORD=********
 MAIL_FROM_ADDRESS=noreply@alanadi.com
 ```
 
-Terminalde `php -v` 8.2 altını gösteriyorsa cPanel'in PHP sürümünü tam yol ile kullanın, ör. `/opt/cpanel/ea-php83/root/usr/bin/php artisan ...` (sürüm klasörü hostinge göre değişir).
+Terminalde `php -v` 8.3 altını gösteriyorsa cPanel'in PHP sürümünü tam yol ile kullanın, ör. `/opt/cpanel/ea-php83/root/usr/bin/php artisan ...` (sürüm klasörü hostinge göre değişir).
 
 ## 6. Veritabanı tabloları ve dosya izinleri
 
